@@ -1,0 +1,206 @@
+# Copyright (C) 2025 Tu Nombre
+# This file is distributed under the same license as the Record de Órdenes Atrasadas plugin.
+msgid ""
+msgstr ""
+"Project-Id-Version: Record de Órdenes Atrasadas 1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/record-ordenes-atrazadas\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2025-01-06T10:00:00+00:00\n"
+"PO-Revision-Date: 2025-01-06 10:00:00+0000\n"
+"X-Generator: WP-CLI 2.8.1\n"
+"X-Domain: record-ordenes-atrazadas\n"
+"Language: es_ES\n"
+
+#. Plugin Name of the plugin
+msgid "Record de Órdenes Atrasadas"
+msgstr "Record de Órdenes Atrasadas"
+
+#. Description of the plugin
+msgid "Envía un correo con la lista de órdenes que llevan más de 24 horas en estado de procesando para alertar a los ejecutivos."
+msgstr "Envía un correo con la lista de órdenes que llevan más de 24 horas en estado de procesando para alertar a los ejecutivos."
+
+#. translators: %s: order ID
+#: record-ordenes-atrazadas.php:152
+msgid "Order #%s"
+msgstr "Pedido #%s"
+
+#: record-ordenes-atrazadas.php:184
+msgid "Alerta: Órdenes Atrasadas - Política de Entrega Incumplida"
+msgstr "Alerta: Órdenes Atrasadas - Política de Entrega Incumplida"
+
+#: record-ordenes-atrazadas.php:231
+msgid "más de 1 día"
+msgstr "más de 1 día"
+
+#: record-ordenes-atrazadas.php:253
+msgid "1 semana"
+msgstr "1 semana"
+
+#: record-ordenes-atrazadas.php:255
+#, php-format
+msgid "%d semana(s) y %d día(s)"
+msgstr "%d semana(s) y %d día(s)"
+
+#: record-ordenes-atrazadas.php:258
+#, php-format
+msgid "%d día(s) y %d hora(s)"
+msgstr "%d día(s) y %d hora(s)"
+
+#: record-ordenes-atrazadas.php:261
+#, php-format
+msgid "%d hora(s)"
+msgstr "%d hora(s)"
+
+#: record-ordenes-atrazadas.php:264
+#, php-format
+msgid "más de %d mes(es) y %d día(s)"
+msgstr "más de %d mes(es) y %d día(s)"
+
+#: record-ordenes-atrazadas.php:294
+msgid "menos de 1 hora"
+msgstr "menos de 1 hora"
+
+#: record-ordenes-atrazadas.php:332
+msgid "Órdenes Atrasadas"
+msgstr "Órdenes Atrasadas"
+
+#: record-ordenes-atrazadas.php:334
+msgid "Revisar Órdenes Atrasadas"
+msgstr "Revisar Órdenes Atrasadas"
+
+#: record-ordenes-atrazadas.php:340
+msgid "Ejecutar Verificación Manual"
+msgstr "Ejecutar Verificación Manual"
+
+#: record-ordenes-atrazadas.php:344
+msgid "Verificación manual completada. Si hay órdenes atrasadas, se enviará un correo."
+msgstr "Verificación manual completada. Si hay órdenes atrasadas, se enviará un correo."
+
+#: record-ordenes-atrazadas.php:347
+msgid "No se encontraron órdenes atrasadas en este momento."
+msgstr "No se encontraron órdenes atrasadas en este momento."
+
+#: record-ordenes-atrazadas.php:358
+msgid "No está autorizado para realizar esta acción."
+msgstr "No está autorizado para realizar esta acción."
+
+#: record-ordenes-atrazadas.php:359
+msgid "No tiene permisos suficientes para realizar esta acción."
+msgstr "No tiene permisos suficientes para realizar esta acción."
+
+#: record-ordenes-atrazadas.php:361
+msgid "Acción no válida."
+msgstr "Acción no válida."
+
+#: record-ordenes-atrazadas.php:371
+msgid "Configuración"
+msgstr "Configuración"
+
+#: record-ordenes-atrazadas.php:374
+msgid "Emails de destinatarios"
+msgstr "Emails de destinatarios"
+
+#: record-ordenes-atrazadas.php:376
+msgid "Ingrese una dirección de correo por línea para enviar alertas. Si se deja vacío, se usará el correo de administración del sitio."
+msgstr "Ingrese una dirección de correo por línea para enviar alertas. Si se deja vacío, se usará el correo de administración del sitio."
+
+#: record-ordenes-atrazadas.php:380
+msgid "Horas de retraso para alerta"
+msgstr "Horas de retraso para alerta"
+
+#: record-ordenes-atrazadas.php:382
+msgid "Número de horas que debe tener una orden en estado de procesamiento antes de ser considerada atrasada."
+msgstr "Número de horas que debe tener una orden en estado de procesamiento antes de ser considerada atrasada."
+
+#: record-ordenes-atrazadas.php:385
+msgid "Guardar Configuración"
+msgstr "Guardar Configuración"
+
+#: record-ordenes-atrazadas.php:388
+msgid "Verificación Manual"
+msgstr "Verificación Manual"
+
+#: record-ordenes-atrazadas.php:401
+msgid "Órdenes Atrasadas Actualmente"
+msgstr "Órdenes Atrasadas Actualmente"
+
+#: record-ordenes-atrazadas.php:409
+msgid "Fecha de Creación"
+msgstr "Fecha de Creación"
+
+#: record-ordenes-atrazadas.php:414
+msgid "No hay órdenes atrasadas en este momento."
+msgstr "No hay órdenes atrasadas en este momento."
+
+#: record-ordenes-atrazadas.php:417
+msgid "Se encontraron órdenes atrasadas pero falló el envío del correo de alerta. Revise el log del sistema para más detalles."
+msgstr "Se encontraron órdenes atrasadas pero falló el envío del correo de alerta. Revise el log del sistema para más detalles."
+
+#: record-ordenes-atrazadas.php:421
+msgid "Prueba de Correo"
+msgstr "Prueba de Correo"
+
+#: record-ordenes-atrazadas.php:422
+msgid "Enviar un correo de prueba para verificar que la configuración de correo del sitio funciona correctamente."
+msgstr "Enviar un correo de prueba para verificar que la configuración de correo del sitio funciona correctamente."
+
+#: record-ordenes-atrazadas.php:426
+msgid "Enviar Correo de Prueba"
+msgstr "Enviar Correo de Prueba"
+
+#: record-ordenes-atrazadas.php:433
+msgid "Correo de prueba enviado exitosamente."
+msgstr "Correo de prueba enviado exitosamente."
+
+#: record-ordenes-atrazadas.php:436
+msgid "Falló el envío del correo de prueba."
+msgstr "Falló el envío del correo de prueba."
+
+#: record-ordenes-atrazadas.php:455
+#, php-format
+msgid "Orden encontrada como atrasada: #%d Fecha creación: %s Atraso calculado: %s"
+msgstr "Orden encontrada como atrasada: #%d Fecha creación: %s Atraso calculado: %s"
+
+#: record-ordenes-atrazadas.php:551
+msgid "WooCommerce no está activo. El plugin Record de Órdenes Atrasadas requiere WooCommerce para funcionar."
+msgstr "WooCommerce no está activo. El plugin Record de Órdenes Atrasadas requiere WooCommerce para funcionar."
+
+#: record-ordenes-atrazadas.php:511
+msgid "Error al programar el evento de cron para Record de Órdenes Atrasadas"
+msgstr "Error al programar el evento de cron para Record de Órdenes Atrasadas"
+
+#: record-ordenes-atrazadas.php:603
+msgid "Alerta de Órdenes Atrasadas"
+msgstr "Alerta de Órdenes Atrasadas"
+
+#: record-ordenes-atrazadas.php:621
+msgid "¡Atención!"
+msgstr "¡Atención!"
+
+#: record-ordenes-atrazadas.php:622
+msgid "Se ha detectado que se está violando la política de entregas en menos de 24 horas de la empresa."
+msgstr "Se ha detectado que se está violando la política de entregas en menos de 24 horas de la empresa."
+
+#: record-ordenes-atrazadas.php:624
+msgid "A continuación se detallan las órdenes que llevan más de 24 horas en estado de procesamiento:"
+msgstr "A continuación se detallan las órdenes que llevan más de 24 horas en estado de procesamiento:"
+
+#: record-ordenes-atrazadas.php:628
+msgid "No. de Pedido"
+msgstr "No. de Pedido"
+
+#: record-ordenes-atrazadas.php:629
+msgid "Valor"
+msgstr "Valor"
+
+#: record-ordenes-atrazadas.php:630
+msgid "Tiempo de Atraso"
+msgstr "Tiempo de Atraso"
+
+#: record-ordenes-atrazadas.php:644
+msgid "Le recomendamos revisar estas órdenes de inmediato para cumplir con la política de entrega de la empresa."
+msgstr "Le recomendamos revisar estas órdenes de inmediato para cumplir con la política de entrega de la empresa."
