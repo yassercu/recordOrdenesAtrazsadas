@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Record de Órdenes Atrasadas
  * Description: Envía un correo con la lista de órdenes que llevan más de 24 horas en estado de procesando para alertar a los ejecutivos.
- * Version: 1.2.1
+ * Version: 1.2.2
  * Author: CuDev
  * Text Domain: record-ordenes-atrazadas
  */
@@ -59,7 +59,7 @@ if (!defined('ABSPATH')) {
      */
     public function schedule_cron_event() {
         $timestamp = wp_next_scheduled('record_ordenes_atrazadas_cron_hook');
-        $now = current_time('timestamp');
+        $now = time(); // UTC timestamp
         
         // Si no está programado o la próxima ejecución está en el pasado, reprogramar
         if (!$timestamp || $timestamp < $now) {
@@ -71,14 +71,22 @@ if (!defined('ABSPATH')) {
             // Obtener hora configurada para alertas (formato HH:MM)
             $alert_hour = $this->get_setting('alert_hour', '07:00');
             
-            // Programar para ejecutarse a la hora configurada todos los días
-            $today_alert_time = strtotime(date('Y-m-d', $now) . ' ' . $alert_hour . ':00');
+            // Obtener la fecha y hora local de WordPress
+            $local_date = date('Y-m-d', current_time('timestamp'));
+            $today_alert_time_local = strtotime($local_date . ' ' . $alert_hour . ':00');
+            
+            // Convertir el tiempo local a UTC
+            $offset = get_option('gmt_offset') * HOUR_IN_SECONDS;
+            $today_alert_time_utc = $today_alert_time_local - $offset;
+            
+            // Obtener el tiempo actual en la zona horaria local de WordPress
+            $now_local = current_time('timestamp');
             
             // Si ya pasó la hora de hoy, programar para mañana a la misma hora
-            if ($now >= $today_alert_time) {
-                $first_run = strtotime('tomorrow ' . $alert_hour . ':00', $now);
+            if ($now_local >= $today_alert_time_local) {
+                $first_run = $today_alert_time_utc + DAY_IN_SECONDS;
             } else {
-                $first_run = $today_alert_time;
+                $first_run = $today_alert_time_utc;
             }
             
             $schedule_result = wp_schedule_event($first_run, 'daily', 'record_ordenes_atrazadas_cron_hook');
@@ -87,9 +95,10 @@ if (!defined('ABSPATH')) {
                 error_log(__('Error al programar el evento de cron para Record de Órdenes Atrasadas', 'record-ordenes-atrazadas'));
             } else {
                 $next_run = wp_next_scheduled('record_ordenes_atrazadas_cron_hook');
+                $next_run_local = date_i18n('Y-m-d H:i:s', $next_run + $offset);
                 error_log(sprintf(
-                    __('Evento de cron programado exitosamente. Próxima ejecución: %s', 'record-ordenes-atrazadas'),
-                    date('Y-m-d H:i:s', $next_run)
+                    __('Evento de cron programado exitosamente. Próxima ejecución: %s (hora local de WordPress)', 'record-ordenes-atrazadas'),
+                    $next_run_local
                 ));
             }
         }
