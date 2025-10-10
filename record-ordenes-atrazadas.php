@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Record de Órdenes Atrasadas
  * Description: Envía un correo con la lista de órdenes que llevan más de 24 horas en estado de procesando para alertar a los ejecutivos.
- * Version: 1.2.2
+ * Version: 1.2.3
  * Author: CuDev
  * Text Domain: record-ordenes-atrazadas
  */
@@ -22,19 +22,22 @@ if (!defined('ABSPATH')) {
         add_action('admin_post_manual_check_orders', array($this, 'manual_check_orders'));
         add_action('admin_post_save_record_ordenes_atrazadas_settings', array($this, 'save_settings'));
         add_action('admin_post_test_email', array($this, 'test_email'));
-        // Reprogramar cron manualmente desde la UI
         add_action('admin_post_reschedule_cron', array($this, 'handle_reschedule_cron'));
         
         add_filter('plugin_action_links_' . plugin_basename(__FILE__), array($this, 'add_plugin_action_links'));
-        add_action('woocommerce_admin_order_actions_end', array($this, 'add_woocommerce_order_action'));
+        // add_action('woocommerce_admin_order_actions_end', array($this, 'add_woocommerce_order_action'));
         add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_styles'));
-        
+
         // Agregar acción para verificar el cron diariamente
         add_action('admin_init', array($this, 'verify_cron_scheduled'));
-        
+
         // Sistema de respaldo: verificar y enviar alerta si no se ha enviado hoy
         add_action('init', array($this, 'fallback_daily_check'));
-        
+
+        // Asegurar que el submenú de WooCommerce se resalte como activo al acceder a la página
+        add_filter('parent_file', array($this, 'highlight_wc_menu_parent'));
+        add_filter('submenu_file', array($this, 'highlight_wc_submenu'));
+
         // Cargar archivo de traducción
         add_action('plugins_loaded', array($this, 'load_textdomain'));
     }
@@ -173,6 +176,7 @@ if (!defined('ABSPATH')) {
         $this->send_delayed_orders_email_with_log();
     }
     
+    /*
     public function add_woocommerce_order_action($order) {
         ?>
         <li class="wide">
@@ -182,9 +186,11 @@ if (!defined('ABSPATH')) {
         </li>
         <?php
     }
+    */
     
     public function add_plugin_action_links($links) {
-        $settings_link = '<a href="' . admin_url('tools.php?page=check-delayed-orders') . '">' . __('Ver Órdenes Atrasadas', 'record-ordenes-atrazadas') . '</a>';
+        // Apuntar al submenú bajo WooCommerce
+        $settings_link = '<a href="' . admin_url('admin.php?page=check-delayed-orders') . '">' . __('Pedidos Atrasados', 'record-ordenes-atrazadas') . '</a>';
         array_unshift($links, $settings_link);
         return $links;
     }
@@ -241,31 +247,43 @@ if (!defined('ABSPATH')) {
     }
     
     public function add_admin_menu() {
-        add_management_page(
-            __('Revisar Órdenes Atrasadas', 'record-ordenes-atrazadas'),
-            __('Órdenes Atrasadas', 'record-ordenes-atrazadas'),
-            'manage_woocommerce',
-            'check-delayed-orders',
-            array($this, 'admin_page')
-        );
-        
-        // Agregar submenú bajo WooCommerce
+        // Solo submenú bajo WooCommerce, visible para administradores y managers de tienda (capacidad manage_woocommerce)
         add_submenu_page(
             'woocommerce',
-            __('Revisar Órdenes Atrasadas', 'record-ordenes-atrazadas'),
-            __('Órdenes Atrasadas', 'record-ordenes-atrazadas'),
+            __('Registro de Pedidos Atrasados', 'record-ordenes-atrazadas'),
+            __('Pedidos Atrasados', 'record-ordenes-atrazadas'),
             'manage_woocommerce',
             'check-delayed-orders',
             array($this, 'admin_page')
         );
     }
+
+    // Resalta el menú padre de WooCommerce cuando estamos en nuestra página
+    public function highlight_wc_menu_parent($parent_file) {
+        if (isset($_GET['page']) && $_GET['page'] === 'check-delayed-orders') {
+            return 'woocommerce';
+        }
+        return $parent_file;
+    }
+
+    // Resalta nuestro submenú como activo
+    public function highlight_wc_submenu($submenu_file) {
+        if (isset($_GET['page']) && $_GET['page'] === 'check-delayed-orders') {
+            return 'check-delayed-orders';
+        }
+        return $submenu_file;
+    }
     
     public function admin_page() {
+        // Seguridad adicional: solo administradores/gestores de tienda
+        if (!current_user_can('manage_woocommerce')) {
+            wp_die(__('No tiene permisos suficientes para acceder a esta página.', 'record-ordenes-atrazadas'));
+        }
         ?>
         <div class="wrap roa-settings-container">
             <h1>
                 <span class="dashicons dashicons-email-alt" style="font-size: 32px; width: 32px; height: 32px;"></span>
-                <?php _e('Record de Órdenes Atrasadas', 'record-ordenes-atrazadas'); ?>
+                <?php _e('Registro de Pedidos Atrasados', 'record-ordenes-atrazadas'); ?>
             </h1>
             <p class="description">
                 <?php _e('Sistema de alertas automáticas para órdenes con más tiempo del configurado en estado de procesamiento.', 'record-ordenes-atrazadas'); ?>
@@ -467,7 +485,7 @@ if (!defined('ABSPATH')) {
         update_option('record_ordenes_atrazadas_alert_hour', $alert_hour);
         
         // Redirigir con mensaje de éxito
-        $redirect_url = admin_url('tools.php?page=check-delayed-orders&settings_saved=1');
+        $redirect_url = admin_url('admin.php?page=check-delayed-orders&settings_saved=1');
         wp_redirect($redirect_url);
         exit;
     }
@@ -502,11 +520,11 @@ if (!defined('ABSPATH')) {
             wp_die(__('Acción no válida.', 'record-ordenes-atrazadas'));
         }
         
-        // Ejecutar la verificación manual
-        $result = $this->send_delayed_orders_email();
+        // Ejecutar la verificación manual con logging y lock para evitar duplicados
+        $result = $this->send_delayed_orders_email_with_log();
         
         // Redirigir con resultado
-        $redirect_url = admin_url('tools.php?page=check-delayed-orders');
+        $redirect_url = admin_url('admin.php?page=check-delayed-orders');
         if ($result === true) {
             $redirect_url = add_query_arg('result', 'success', $redirect_url);
         } else {
@@ -604,19 +622,32 @@ if (!defined('ABSPATH')) {
     }
     
     public function send_delayed_orders_email_with_log() {
-        error_log(__('Ejecutando verificación de órdenes atrasadas vía cron', 'record-ordenes-atrazadas'));
-        $result = $this->send_delayed_orders_email();
-        if ($result) {
-            // Registrar la fecha/hora de envío de la alerta
-            update_option('record_ordenes_atrazadas_last_alert_sent', current_time('timestamp'));
-            error_log(__('Verificación de órdenes atrasadas completada, email(s) enviado(s)', 'record-ordenes-atrazadas'));
-            
-            // Registrar en historial de alertas
-            $this->log_alert_sent();
-        } else {
-            error_log(__('Verificación de órdenes atrasadas completada, pero no se enviaron emails (posiblemente no había órdenes atrasadas)', 'record-ordenes-atrazadas'));
+        // Evitar ejecuciones simultáneas o repetidas en una ventana corta (p. ej., cron + fallback + múltiples visitas)
+        if (get_transient('record_ordenes_atrazadas_sending_lock')) {
+            error_log(__('Ejecución en curso detectada. Saltando para evitar correos duplicados.', 'record-ordenes-atrazadas'));
+            return false;
         }
-        return $result;
+        // Establecer un lock por 5 minutos
+        set_transient('record_ordenes_atrazadas_sending_lock', 1, 5 * MINUTE_IN_SECONDS);
+
+        try {
+            error_log(__('Ejecutando verificación de órdenes atrasadas vía cron', 'record-ordenes-atrazadas'));
+            $result = $this->send_delayed_orders_email();
+            if ($result) {
+                // Registrar la fecha/hora de envío de la alerta
+                update_option('record_ordenes_atrazadas_last_alert_sent', current_time('timestamp'));
+                error_log(__('Verificación de órdenes atrasadas completada, email(s) enviado(s)', 'record-ordenes-atrazadas'));
+                
+                // Registrar en historial de alertas
+                $this->log_alert_sent();
+            } else {
+                error_log(__('Verificación de órdenes atrasadas completada, pero no se enviaron emails (posiblemente no había órdenes atrasadas)', 'record-ordenes-atrazadas'));
+            }
+            return $result;
+        } finally {
+            // Liberar el lock
+            delete_transient('record_ordenes_atrazadas_sending_lock');
+        }
     }
     
     /**
@@ -672,7 +703,7 @@ if (!defined('ABSPATH')) {
         // Remover el hook de errores
         remove_action('wp_mail_failed', array($this, 'log_mailer_errors'), 10);
         
-        $redirect_url = admin_url('tools.php?page=check-delayed-orders');
+        $redirect_url = admin_url('admin.php?page=check-delayed-orders');
         if ($sent) {
             error_log(__('Correo de prueba enviado exitosamente', 'record-ordenes-atrazadas'));
             $redirect_url = add_query_arg('result', 'test_email_success', $redirect_url);
@@ -992,7 +1023,7 @@ if (!defined('ABSPATH')) {
         $this->schedule_cron_event();
         
         // Redirigir con mensaje de éxito
-        $redirect_url = admin_url('tools.php?page=check-delayed-orders&cron_rescheduled=1');
+        $redirect_url = admin_url('admin.php?page=check-delayed-orders&cron_rescheduled=1');
         wp_redirect($redirect_url);
         exit;
     }
